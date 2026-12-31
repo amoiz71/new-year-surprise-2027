@@ -988,7 +988,6 @@
         unlockStoryBtn.hidden = false;
         unlockStoryBtn.disabled = false;
       }
-      if (musicController) musicController.lockBeforeMidnight();
     }
 
     function triggerCelebration(instant = false) {
@@ -1091,14 +1090,22 @@
       timerId = window.setTimeout(tick, Math.max(50, delayToNextSecond));
     }
 
-    // Unlock button transitions from Midnight Celebration -> Story Intro (START OUR STORY)
+    // Unlock button reveals the love story sections after midnight celebration
     if (unlockStoryBtn) {
       unlockStoryBtn.addEventListener('click', () => {
         if (!hasUnlockedMidnight) return;
         unlockStoryBtn.disabled = true;
         unlockStoryBtn.hidden = true;
         if (celebrationMemoriesCta) celebrationMemoriesCta.hidden = false;
-        if (musicController) musicController.openStoryIntro();
+        if (storyContent) storyContent.hidden = false;
+        if (scrollCue) scrollCue.hidden = false;
+        if (fireworks) fireworks.setMode('ambient');
+        document.body.classList.remove('midnight-locked');
+
+        const memoriesEl = document.getElementById('memories');
+        if (memoriesEl) {
+          memoriesEl.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        }
       });
     }
 
@@ -1538,18 +1545,16 @@
   /* ========================================================================
      6. Cinematic Background Music Controller
      ======================================================================== */
-  function initBackgroundMusic(fireworks) {
+  function initBackgroundMusic() {
     const audio = document.getElementById('bg-music');
     const storyIntro = document.getElementById('story-intro');
     const startStoryBtn = document.getElementById('start-story-btn');
-    const storyContent = document.getElementById('story-content');
-    const scrollCue = document.getElementById('scroll-cue');
     const musicPlayer = document.getElementById('music-player');
     const toggleBtn = document.getElementById('music-toggle-btn');
     const muteBtn = document.getElementById('music-mute-btn');
 
     if (!audio || !storyIntro || !startStoryBtn || !musicPlayer || !toggleBtn || !muteBtn) {
-      document.body.classList.remove('intro-locked', 'midnight-locked');
+      document.body.classList.remove('intro-locked');
       return null;
     }
 
@@ -1557,7 +1562,6 @@
     const CLIMAX_VOLUME = 0.85;
     const CLIMAX_RAMP_MS = 4500;
 
-    let isIntroUnlocked = false;
     let storyStarted = false;
     let isPlayPending = false;
     let hasSwelledOnLetterOpen = false;
@@ -1687,26 +1691,8 @@
       }
     }
 
-    function lockBeforeMidnight() {
-      isIntroUnlocked = false;
-      storyIntro.classList.add('is-hidden');
-      storyIntro.hidden = true;
-      startStoryBtn.disabled = true;
-    }
-
-    function openStoryIntro() {
-      if (storyStarted) return;
-      isIntroUnlocked = true;
-      document.body.classList.add('intro-locked');
-      startStoryBtn.disabled = false;
-      storyIntro.hidden = false;
-      window.requestAnimationFrame(() => {
-        storyIntro.classList.remove('is-hidden');
-      });
-    }
-
     function startStory() {
-      if (!isIntroUnlocked || storyStarted) return;
+      if (storyStarted) return;
       storyStarted = true;
       startStoryBtn.disabled = true;
 
@@ -1715,12 +1701,8 @@
       safePlay();
       rampVolume(INITIAL_VOLUME, 1200);
 
-      // Reveal the full love story content and unlock scrolling
-      if (storyContent) storyContent.hidden = false;
-      if (scrollCue) scrollCue.hidden = false;
-      if (fireworks) fireworks.setMode('ambient');
-
-      document.body.classList.remove('intro-locked', 'midnight-locked');
+      // Dismiss opening overlay so the existing experience continues (countdown or celebration)
+      document.body.classList.remove('intro-locked');
       storyIntro.classList.add('is-hidden');
 
       musicPlayer.hidden = false;
@@ -1775,8 +1757,6 @@
     audio.addEventListener('volumechange', syncPlayerUI);
 
     return {
-      lockBeforeMidnight,
-      openStoryIntro,
       onLetterOpened: triggerLetterVolumeSwell,
     };
   }
@@ -1802,7 +1782,7 @@
 
   const starfield = initStarfield();
   const fireworks = initFireworks(startMasterLoop);
-  const musicController = initBackgroundMusic(fireworks);
+  const musicController = initBackgroundMusic();
   const countdown = initCountdown(fireworks, musicController);
   initMemoriesSection();
   initLoveLetterSection(musicController);

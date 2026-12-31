@@ -15,7 +15,7 @@
 
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="midnight-locked">
+<body class="intro-locked midnight-locked">
   <!-- Background Music (Starts only after user clicks START OUR STORY) -->
   <audio id="bg-music" loop preload="auto" playsinline>
     <source src="./new-year-song%20(3).mp3" type="audio/mpeg">
@@ -32,19 +32,21 @@
     <div class="vignette"></div>
   </div>
 
-  <!-- Step 6: Cinematic Opening Gate (Unlocked only after Midnight -> UNLOCK OUR LOVE STORY) -->
+  <!-- Opening Gate (Shown Immediately on Visit; Starts Music on User Click) -->
   <div
-    class="story-intro is-hidden"
+    class="story-intro"
     id="story-intro"
     role="dialog"
     aria-modal="true"
     aria-labelledby="story-intro-title"
-    hidden
   >
     <div class="story-intro-card">
       <p class="eyebrow story-intro-eyebrow">A Midnight Keepsake &middot; 2027</p>
 
-      <h2 class="story-intro-title" id="story-intro-title">A New Year Surprise</h2>
+      <h2 class="story-intro-title" id="story-intro-title">
+        <span class="story-intro-title-text">Our Story, Our New Year</span>
+        <span class="story-intro-title-heart" aria-label="love">❤️</span>
+      </h2>
 
       <div class="ornament story-intro-ornament" aria-hidden="true">
         <span class="ornament-line"></span>
@@ -56,7 +58,7 @@
         Made with all my love for you. Turn up your sound for the full experience.
       </p>
 
-      <button type="button" class="start-story-btn" id="start-story-btn" disabled>
+      <button type="button" class="start-story-btn" id="start-story-btn">
         <span class="start-story-btn-glow" aria-hidden="true"></span>
         <span class="start-story-btn-label">START OUR STORY ❤️</span>
       </button>
